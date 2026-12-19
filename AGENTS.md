@@ -28,3 +28,5 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Keep slider demo state and uploaded images in the browser store; the user explicitly requires a frontend-only module with localStorage and no backend or API dependencies.

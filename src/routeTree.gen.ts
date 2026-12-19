@@ -10,33 +10,102 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as DashboardRouteImport } from './routes/dashboard'
+import { Route as PreviewRouteImport } from './routes/preview'
+import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as SlidesSlideIdRouteImport } from './routes/slides.$slideId'
+import { Route as SlidesNewRouteImport } from './routes/slides.new'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DashboardRoute = DashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PreviewRoute = PreviewRouteImport.update({
+  id: '/preview',
+  path: '/preview',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SlidesSlideIdRoute = SlidesSlideIdRouteImport.update({
+  id: '/slides/$slideId',
+  path: '/slides/$slideId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SlidesNewRoute = SlidesNewRouteImport.update({
+  id: '/slides/new',
+  path: '/slides/new',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/dashboard': typeof DashboardRoute
+  '/preview': typeof PreviewRoute
+  '/settings': typeof SettingsRoute
+  '/slides/$slideId': typeof SlidesSlideIdRoute
+  '/slides/new': typeof SlidesNewRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/dashboard': typeof DashboardRoute
+  '/preview': typeof PreviewRoute
+  '/settings': typeof SettingsRoute
+  '/slides/$slideId': typeof SlidesSlideIdRoute
+  '/slides/new': typeof SlidesNewRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/dashboard': typeof DashboardRoute
+  '/preview': typeof PreviewRoute
+  '/settings': typeof SettingsRoute
+  '/slides/$slideId': typeof SlidesSlideIdRoute
+  '/slides/new': typeof SlidesNewRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/dashboard'
+    | '/preview'
+    | '/settings'
+    | '/slides/$slideId'
+    | '/slides/new'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/dashboard'
+    | '/preview'
+    | '/settings'
+    | '/slides/$slideId'
+    | '/slides/new'
+  id:
+    | '__root__'
+    | '/'
+    | '/dashboard'
+    | '/preview'
+    | '/settings'
+    | '/slides/$slideId'
+    | '/slides/new'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  DashboardRoute: typeof DashboardRoute
+  PreviewRoute: typeof PreviewRoute
+  SettingsRoute: typeof SettingsRoute
+  SlidesSlideIdRoute: typeof SlidesSlideIdRoute
+  SlidesNewRoute: typeof SlidesNewRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +117,51 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/dashboard': {
+      id: '/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof DashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/preview': {
+      id: '/preview'
+      path: '/preview'
+      fullPath: '/preview'
+      preLoaderRoute: typeof PreviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/slides/$slideId': {
+      id: '/slides/$slideId'
+      path: '/slides/$slideId'
+      fullPath: '/slides/$slideId'
+      preLoaderRoute: typeof SlidesSlideIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/slides/new': {
+      id: '/slides/new'
+      path: '/slides/new'
+      fullPath: '/slides/new'
+      preLoaderRoute: typeof SlidesNewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  DashboardRoute: DashboardRoute,
+  PreviewRoute: PreviewRoute,
+  SettingsRoute: SettingsRoute,
+  SlidesSlideIdRoute: SlidesSlideIdRoute,
+  SlidesNewRoute: SlidesNewRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
