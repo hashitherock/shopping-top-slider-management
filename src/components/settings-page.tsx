@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link } from "@tanstack/react-router";
+import { Link, useBlocker } from "@tanstack/react-router";
 import { Eye, HardDrive, Info, RotateCcw, Save, Settings2 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -22,6 +22,7 @@ export function SettingsPage() {
   const [draft, setDraft] = useState<GlobalSettings>({ ...settings });
   const [resetOpen, setResetOpen] = useState(false);
   const dirty = useMemo(() => JSON.stringify(draft) !== JSON.stringify(settings), [draft, settings]);
+  const blocker = useBlocker({ shouldBlockFn: () => dirty, withResolver: true, enableBeforeUnload: dirty });
   const previewSlide = getVisibleSlides(slides)[0];
 
   function update<K extends keyof GlobalSettings>(key: K, value: GlobalSettings[K]) {
@@ -60,6 +61,7 @@ export function SettingsPage() {
           <div className="flex gap-3 rounded-xl bg-accent/60 p-4 text-xs leading-relaxed text-accent-foreground"><Info className="mt-0.5 size-4 shrink-0" /><p>Individual slide transitions and content animations remain configurable inside each slide.</p></div>
         </aside>
       </div>
+      <AlertDialog open={blocker.status === "blocked"}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Discard unsaved settings?</AlertDialogTitle><AlertDialogDescription>Your changes will be lost if you leave without saving.</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel onClick={() => blocker.reset?.()}>Keep editing</AlertDialogCancel><AlertDialogAction onClick={() => blocker.proceed?.()}>Discard changes</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
       <AlertDialog open={resetOpen} onOpenChange={setResetOpen}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Reset all demo data?</AlertDialogTitle><AlertDialogDescription>This restores the original four slides and global settings. Every slide you created, edited, or uploaded in this browser will be removed.</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction className="bg-destructive text-destructive-foreground hover:bg-destructive/90" onClick={() => { resetDemo(); setDraft({ ...defaultSettings }); setResetOpen(false); toast.success("Demo data restored."); }}>Reset everything</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
     </div>
   );

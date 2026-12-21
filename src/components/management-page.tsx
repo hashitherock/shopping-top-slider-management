@@ -144,7 +144,7 @@ export function ManagementPage() {
         {visible.length ? (
           <>
             <div className="hidden overflow-x-auto md:block">
-              <table className="w-full min-w-[1050px] border-collapse text-left">
+              <table className="w-full min-w-[860px] border-collapse text-left">
                 <thead>
                   <tr className="border-b bg-muted/30 text-xs font-medium text-muted-foreground">
                     <th className="w-20 px-4 py-3">Order</th><th className="w-36 px-3 py-3">Preview</th><th className="min-w-44 px-3 py-3">Slide title</th><th className="min-w-36 px-3 py-3">Tagline</th><th className="w-28 px-3 py-3">Button 1</th><th className="w-28 px-3 py-3">Button 2</th><th className="w-32 px-3 py-3">Status</th><th className="w-32 px-4 py-3 text-right">Actions</th>

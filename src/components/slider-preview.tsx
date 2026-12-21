@@ -170,7 +170,7 @@ export function SlidePreview({
               "slide-text-animation text-balance font-bold leading-[1.04] tracking-[-0.035em]",
               `text-animation-${slide.textAnimation}`,
             )}
-            style={{ color: slide.headingColor, fontSize: `${headingSize}px` }}
+            style={{ color: slide.headingColor, fontSize: device === "responsive" ? `clamp(${Math.min(slide.headingFontSize * 0.62, 38)}px, 5vw, ${headingSize}px)` : `${headingSize}px` }}
           >
             {slide.heading || "Your headline appears here"}
           </h2>

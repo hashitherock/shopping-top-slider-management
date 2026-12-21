@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate } from "@tanstack/react-router";
+import { useBlocker, useNavigate } from "@tanstack/react-router";
 import {
   AlertCircle,
   WandSparkles,
@@ -126,6 +126,12 @@ export function SlideEditor({ initialSlide }: SlideEditorProps) {
   const editorHeading = useRef<HTMLHeadingElement>(null);
   const dirty = JSON.stringify(draft) !== baseline;
   const editing = Boolean(initialSlide);
+  const leaving = useRef(false);
+  const blocker = useBlocker({
+    shouldBlockFn: () => dirty && !leaving.current,
+    withResolver: true,
+    enableBeforeUnload: dirty,
+  });
 
   useEffect(() => {
     function warn(event: BeforeUnloadEvent) {
@@ -180,6 +186,7 @@ export function SlideEditor({ initialSlide }: SlideEditorProps) {
       if (firstKey && targets[firstKey]) document.getElementById(targets[firstKey])?.focus();
       return;
     }
+    leaving.current = true;
     saveSlide(next);
     setBaseline(JSON.stringify(next));
     toast.success(editing ? "Slide updated successfully." : status === "draft" || next.status === "draft" ? "Slide saved as a draft." : "Slide created successfully.");
@@ -199,6 +206,7 @@ export function SlideEditor({ initialSlide }: SlideEditorProps) {
       toast.success("Form reset to its saved values.");
       editorHeading.current?.focus();
     } else if (discardAction === "cancel") {
+      leaving.current = true;
       void navigate({ to: "/" });
     }
     setDiscardAction(null);
@@ -206,6 +214,7 @@ export function SlideEditor({ initialSlide }: SlideEditorProps) {
 
   function handleDuplicate() {
     if (!initialSlide) return;
+    leaving.current = true;
     duplicateSlide(initialSlide.id);
     toast.success("Slide duplicated as a draft.");
     void navigate({ to: "/" });
@@ -382,10 +391,17 @@ export function SlideEditor({ initialSlide }: SlideEditorProps) {
         </AlertDialogContent>
       </AlertDialog>
 
+      <AlertDialog open={blocker.status === "blocked"}>
+        <AlertDialogContent>
+          <AlertDialogHeader><AlertDialogTitle>Discard unsaved changes?</AlertDialogTitle><AlertDialogDescription>Your current edits will be lost if you leave this page.</AlertDialogDescription></AlertDialogHeader>
+          <AlertDialogFooter><AlertDialogCancel onClick={() => blocker.reset?.()}>Keep editing</AlertDialogCancel><AlertDialogAction onClick={() => blocker.proceed?.()} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">Discard changes</AlertDialogAction></AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
       <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
         <AlertDialogContent>
           <AlertDialogHeader><AlertDialogTitle>Delete “{initialSlide?.name}”?</AlertDialogTitle><AlertDialogDescription>This permanently removes the slide from this browser. Its uploaded images will also be removed from local storage.</AlertDialogDescription></AlertDialogHeader>
-          <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction className="bg-destructive text-destructive-foreground hover:bg-destructive/90" onClick={() => { if (initialSlide) deleteSlide(initialSlide.id); toast.success("Slide deleted."); void navigate({ to: "/" }); }}>Delete slide</AlertDialogAction></AlertDialogFooter>
+          <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction className="bg-destructive text-destructive-foreground hover:bg-destructive/90" onClick={() => { leaving.current = true; if (initialSlide) deleteSlide(initialSlide.id); toast.success("Slide deleted."); void navigate({ to: "/" }); }}>Delete slide</AlertDialogAction></AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
     </div>
